@@ -1,6 +1,6 @@
 # DevOps & DevSecOps Lab — 2026
 
-Repositori ini memuat implementasi praktikum mata kuliah **DevSecOps dan Cloud Infrastructure**, yang mencakup arsitektur *Centralized Logging*, *Resource & Container Monitoring*, sistem *Alerting*, serta integrasi analitik multi-service berbasis Docker.
+Repositori ini memuat implementasi praktikum mata kuliah **DevSecOps dan Cloud Infrastructure**, yang mencakup arsitektur *Multi-Container Compose (Network, Volume, Bind Mount)*, *Centralized Logging*, *Resource & Container Monitoring*, sistem *Alerting*, serta integrasi analitik multi-service berbasis Docker.
 
 * **Penulis:** Selma Humayra ([@selmamajah](https://github.com/selmamajah))
 * **Institusi:** Politeknik Elektronika Negeri Surabaya (PENS)
@@ -62,6 +62,11 @@ flowchart TD
 
 ```text
 DevOps-2026/
+├── bab-03/                 # Modul Docker Network, Volume, Bind Mount, dan Compose
+│   ├── app/                # Source code Flask + Gunicorn (Dockerfile non-root)
+│   ├── html/               # Konten statis untuk pengujian bind mount (:ro)
+│   ├── nginx.conf          # Konfigurasi reverse proxy & static routing Nginx
+│   └── compose.yaml        # Definisi stack tiga lapis (Nginx-Flask-PostgreSQL)
 ├── bab-06/                 # Modul Centralized Logging (Studi Kasus PMB)
 │   ├── app/                # Source code Registration API, Auth Service, & Worker
 │   ├── fluent-bit/         # Konfigurasi parser dan pipeline log Fluent Bit
@@ -82,6 +87,7 @@ DevOps-2026/
 │   ├── compose.yaml        # Definisi stack monitoring terisolasi
 │   └── .env.example        # Template konfigurasi akun Grafana & PostgreSQL
 ├── reports/                # Laporan praktikum dan dokumen evaluasi akademik
+│   ├── bab-03/             # Laporan Praktikum Bab 3 (.md & screenshots)
 │   ├── bab-06/             # Laporan Praktikum Bab 6 (.docx & .md)
 │   └── bab-07/             # Laporan Praktikum Bab 7
 ├── .gitignore              # Proteksi kebocoran kredensial dan artefak runtime
@@ -92,7 +98,28 @@ DevOps-2026/
 
 ## Ringkasan Modul
 
-### 1. Bab 06 — Centralized Logging dengan Fluent Bit & PostgreSQL
+### 1. Bab 03 — Docker Network, Volume, Bind Mount, dan Compose
+
+Modul ini mengimplementasikan arsitektur aplikasi tiga lapis (*reverse proxy* Nginx, aplikasi web Flask + Gunicorn non-root, dan basis data PostgreSQL 16) dengan segmentasi jaringan (`frontend` dan `backend`), persistensi data *named volume* (`pg-data`), *read-only bind mount*, serta orkestrasi startup berbasis `healthcheck`.
+
+* **Komponen:**
+  * `web` (`nginx:alpine`): Reverse proxy pada `127.0.0.1:8081:80` dan penyaji halaman statis `/static.html`.
+  * `app` (`python:3.12-slim` + Gunicorn): API Flask (`/`, `/health`) berjalan dengan user non-root `appuser` (UID `10001`).
+  * `db` (`postgres:16-alpine`): Basis data PostgreSQL terisolasi pada jaringan `backend` dengan `healthcheck` `pg_isready`.
+* **Laporan Praktikum:** [LAPORAN_PRAKTIKUM_BAB03.md](reports/bab-03/LAPORAN_PRAKTIKUM_BAB03.md)
+* **Cara Menjalankan:**
+  ```bash
+  cd bab-03
+  docker compose config --services
+  docker compose up -d --build
+  curl http://localhost:8081/
+  curl -i http://localhost:8081/health
+  curl http://localhost:8081/static.html
+  ```
+
+---
+
+### 2. Bab 06 — Centralized Logging dengan Fluent Bit & PostgreSQL
 
 Modul ini mengimplementasikan pemisahan basis data transaksional dan basis data log, serta pengumpulan log otomatis (*log forwarding*) dari berbagai microservices secara *asynchronous* dan aman.
 
@@ -111,7 +138,7 @@ Modul ini mengimplementasikan pemisahan basis data transaksional dan basis data 
 
 ---
 
-### 2. Bab 07 — Resource Monitoring dengan Prometheus, cAdvisor, Node Exporter, dan Grafana
+### 3. Bab 07 — Resource Monitoring dengan Prometheus, cAdvisor, Node Exporter, dan Grafana
 
 Modul ini mengimplementasikan observabilitas metrik host Linux dan container Docker secara real-time, evaluasi ambang batas (*alerting*), serta dashboard visualisasi interaktif.
 
