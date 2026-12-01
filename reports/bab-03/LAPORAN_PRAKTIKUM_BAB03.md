@@ -2,7 +2,6 @@
 ## BAB 3: DOCKER NETWORK, VOLUME, BIND MOUNT, TMPFS, DAN COMPOSE
 
 **Topik:** User-Defined Bridge Network, Named Volume, Bind Mount (`:ro`), `tmpfs`, dan Orkestrasi Multi-Container Docker Compose (Nginx–Flask–PostgreSQL)
----
 
 ## 1. TUJUAN PRAKTIKUM
 
