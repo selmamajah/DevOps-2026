@@ -1,10 +1,10 @@
-# DevOps & DevSecOps Lab — 2026
+# DevOps & DevSecOps Lab : 2026
 
 Repositori ini memuat implementasi praktikum mata kuliah **DevSecOps dan Cloud Infrastructure**, yang mencakup arsitektur *Multi-Container Compose (Network, Volume, Bind Mount)*, *Centralized Logging*, *Resource & Container Monitoring*, sistem *Alerting*, serta integrasi analitik multi-service berbasis Docker.
 
-* **Penulis:** Selma Humayra ([@selmamajah](https://github.com/selmamajah))
-* **Institusi:** Politeknik Elektronika Negeri Surabaya (PENS)
-* **Tahun Akademik:** 2026
+* **Penulis:** Selma Humayra Majah
+* **NRP**: 3126640019
+* **Kelas:** STrLJ Teknik Informatika A 
 
 ---
 
