@@ -1,0 +1,44 @@
+services:
+  proxy:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:8081:80"
+      - "127.0.0.1:8443:443"
+    volumes:
+      - ./nginx/conf:/etc/nginx/conf.d:ro
+      - ./certs:/etc/nginx/certs:ro
+      - ./logs/nginx:/var/log/nginx
+    networks:
+      - web-net
+    depends_on:
+      apache-web:
+        condition: service_started
+      flask-app:
+        condition: service_healthy
+
+  apache-web:
+    image: httpd:2.4-alpine
+    volumes:
+      - ./apache/sites:/usr/local/apache2/htdocs:ro
+    networks:
+      - web-net
+
+  flask-app:
+    build:
+      context: ./app
+    networks:
+      - web-net
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+networks:
+  web-net:
+    driver: bridge

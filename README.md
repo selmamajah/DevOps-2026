@@ -67,6 +67,12 @@ DevOps-2026/
 │   ├── html/               # Konten statis untuk pengujian bind mount (:ro)
 │   ├── nginx.conf          # Konfigurasi reverse proxy & static routing Nginx
 │   └── compose.yaml        # Definisi stack tiga lapis (Nginx-Flask-PostgreSQL)
+├── bab-04/                 # Modul Web Service Container: Apache, Nginx, Reverse Proxy & TLS
+│   ├── apache/sites/       # Halaman statis Apache HTTP Server
+│   ├── app/                # Source code Flask API + Gunicorn (Dockerfile non-root)
+│   ├── nginx/conf/         # Konfigurasi reverse proxy, redirect HTTPS & TLS termination
+│   ├── certs/              # Direktori sertifikat TLS lokal (private key diproteksi .gitignore)
+│   └── compose.yaml        # Definisi stack proxy + apache-web + flask-app
 ├── bab-06/                 # Modul Centralized Logging (Studi Kasus PMB)
 │   ├── app/                # Source code Registration API, Auth Service, & Worker
 │   ├── fluent-bit/         # Konfigurasi parser dan pipeline log Fluent Bit
@@ -88,6 +94,7 @@ DevOps-2026/
 │   └── .env.example        # Template konfigurasi akun Grafana & PostgreSQL
 ├── reports/                # Laporan praktikum dan dokumen evaluasi akademik
 │   ├── bab-03/             # Laporan Praktikum Bab 3 (.md & screenshots)
+│   ├── bab-04/             # Laporan Praktikum Bab 4 (.md & screenshots)
 │   ├── bab-06/             # Laporan Praktikum Bab 6 (.docx & .md)
 │   └── bab-07/             # Laporan Praktikum Bab 7
 ├── .gitignore              # Proteksi kebocoran kredensial dan artefak runtime
@@ -119,7 +126,30 @@ Modul ini mengimplementasikan arsitektur aplikasi tiga lapis (*reverse proxy* Ng
 
 ---
 
-### 2. Bab 06 — Centralized Logging dengan Fluent Bit & PostgreSQL
+### 2. Bab 04 — Web Service Container: Apache, Nginx, Reverse Proxy, dan TLS
+
+Modul ini mengimplementasikan arsitektur reverse proxy **Nginx** dengan terminasi **TLSv1.2/TLSv1.3**, redirect HTTP→HTTPS (`301`), *security headers*, penyimpanan access log pada host, serta isolasi backend **Apache** (`httpd:2.4-alpine`) dan **Flask** (non-root `appuser`, `healthcheck`) tanpa port publik backend.
+
+* **Komponen:**
+  * `proxy` (`nginx:alpine`): Reverse proxy pada `127.0.0.1:8081:80` & `127.0.0.1:8443:443` dengan TLS termination dan security headers.
+  * `apache-web` (`httpd:2.4-alpine`): Penyaji halaman statis internal untuk path `/`.
+  * `flask-app` (`python:3.12-slim` + Gunicorn): API JSON (`/api/`, `/api/health`) berjalan dengan non-root `appuser` (UID `10001`).
+* **Laporan Praktikum:** [LAPORAN_PRAKTIKUM_BAB04.md](reports/bab-04/LAPORAN_PRAKTIKUM_BAB04.md)
+* **Cara Menjalankan:**
+  ```bash
+  cd bab-04
+  mkdir -p certs logs/nginx
+  openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+    -keyout certs/lab.key -out certs/lab.crt \
+    -subj "/CN=localhost/O=DevSecOps Docker Lab" \
+    -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+  chmod 600 certs/lab.key && chmod 644 certs/lab.crt
+  docker compose up -d --build
+  ```
+
+---
+
+### 3. Bab 06 — Centralized Logging dengan Fluent Bit & PostgreSQL
 
 Modul ini mengimplementasikan pemisahan basis data transaksional dan basis data log, serta pengumpulan log otomatis (*log forwarding*) dari berbagai microservices secara *asynchronous* dan aman.
 
@@ -138,7 +168,7 @@ Modul ini mengimplementasikan pemisahan basis data transaksional dan basis data 
 
 ---
 
-### 3. Bab 07 — Resource Monitoring dengan Prometheus, cAdvisor, Node Exporter, dan Grafana
+### 4. Bab 07 — Resource Monitoring dengan Prometheus, cAdvisor, Node Exporter, dan Grafana
 
 Modul ini mengimplementasikan observabilitas metrik host Linux dan container Docker secara real-time, evaluasi ambang batas (*alerting*), serta dashboard visualisasi interaktif.
 
