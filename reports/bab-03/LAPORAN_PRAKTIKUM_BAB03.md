@@ -1,13 +1,7 @@
 # LAPORAN PRAKTIKUM DEVSECOPS
 ## BAB 3: DOCKER NETWORK, VOLUME, BIND MOUNT, TMPFS, DAN COMPOSE
 
-* **Penulis:** Selma Humayra ([@selmamajah](https://github.com/selmamajah))
-* **Institusi:** Program Studi D4 Teknik Informatika — Politeknik Elektronika Negeri Surabaya (PENS)
-* **Mata Kuliah:** DevOps (DevSecOps Terintegrasi)
 * **Topik:** User-Defined Bridge Network, Named Volume, Bind Mount (`:ro`), `tmpfs`, dan Orkestrasi Multi-Container Docker Compose (Nginx–Flask–PostgreSQL)
-* **Tanggal Pelaksanaan:** 1 Desember 2026
-* **Status Pengujian:** **SELURUH PENGUJIAN LULUS (PASS)**
-
 ---
 
 ## 1. TUJUAN PRAKTIKUM
