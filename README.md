@@ -113,6 +113,7 @@ DevOps-2026/
 │   ├── compose.yaml        # Stack PostgreSQL 17.11 + Keycloak 26.7.2 + Flask RP
 │   └── .env.example        # Template kredensial laboratorium (nilai acak diproteksi .gitignore)
 ├── reports/                # Laporan praktikum dan dokumen evaluasi akademik
+│   ├── bab-01/             # Laporan Praktikum Bab 1 (.md & screenshots)
 │   ├── bab-03/             # Laporan Praktikum Bab 3 (.md & screenshots)
 │   ├── bab-04/             # Laporan Praktikum Bab 4 (.md & screenshots)
 │   ├── bab-05/             # Laporan Praktikum Bab 5 (.md & screenshots)
@@ -128,7 +129,15 @@ DevOps-2026/
 
 ## Ringkasan Modul
 
-### 1. Bab 03 — Docker Network, Volume, Bind Mount, dan Compose
+### 1. Bab 01 — Fondasi Teoretis dan Kerangka Kerja DevSecOps
+
+Modul ini menetapkan baseline laboratorium DevSecOps (struktur direktori `app`, `policy`, `reports`, `sbom`, `keys` mode `700`), merekam versi sistem operasi & perangkat inti (`Ubuntu 26.04.1 LTS`, `Docker Engine 29.1.3`, `Compose v2.29.2`, `Git 2.53.0`, `OpenSSL 3.5.5`, `cURL 8.18.0`), memeriksa `SecurityOptions` host (`apparmor`, `seccomp`, `cgroupns`), serta menyusun *Threat Statement* dan pemetaan NIST SSDF.
+
+* **Laporan Praktikum:** [LAPORAN_PRAKTIKUM_BAB01.md](reports/bab-01/LAPORAN_PRAKTIKUM_BAB01.md)
+
+---
+
+### 2. Bab 03 — Docker Network, Volume, Bind Mount, dan Compose
 
 Modul ini mengimplementasikan arsitektur aplikasi tiga lapis (*reverse proxy* Nginx, aplikasi web Flask + Gunicorn non-root, dan basis data PostgreSQL 16) dengan segmentasi jaringan (`frontend` dan `backend`), persistensi data *named volume* (`pg-data`), *read-only bind mount*, serta orkestrasi startup berbasis `healthcheck`.
 
@@ -149,7 +158,7 @@ Modul ini mengimplementasikan arsitektur aplikasi tiga lapis (*reverse proxy* Ng
 
 ---
 
-### 2. Bab 04 — Web Service Container: Apache, Nginx, Reverse Proxy, dan TLS
+### 3. Bab 04 — Web Service Container: Apache, Nginx, Reverse Proxy, dan TLS
 
 Modul ini mengimplementasikan arsitektur reverse proxy **Nginx** dengan terminasi **TLSv1.2/TLSv1.3**, redirect HTTP→HTTPS (`301`), *security headers*, penyimpanan access log pada host, serta isolasi backend **Apache** (`httpd:2.4-alpine`) dan **Flask** (non-root `appuser`, `healthcheck`) tanpa port publik backend.
 
@@ -172,7 +181,7 @@ Modul ini mengimplementasikan arsitektur reverse proxy **Nginx** dengan terminas
 
 ---
 
-### 3. Bab 05 — Database Service di Docker: PostgreSQL, pgAdmin, Volume, Backup, dan Restore
+### 4. Bab 05 — Database Service di Docker: PostgreSQL, pgAdmin, Volume, Backup, dan Restore
 
 Modul ini mengimplementasikan layanan basis data **PostgreSQL 16** dan manajemen web **pgAdmin 4** dengan persistensi data menggunakan *named volume* (`pg-data`), inisialisasi skema otomatis (`init/01-schema.sql`), pembatasan port loopback (`127.0.0.1`), serta skrip otomatis *logical backup* (`pg_dump` + checksum **SHA-256**) dan uji *restore* terisolasi ke database `labdb_restore_test`.
 
@@ -193,7 +202,7 @@ Modul ini mengimplementasikan layanan basis data **PostgreSQL 16** dan manajemen
 
 ---
 
-### 4. Bab 06 — Centralized Logging dengan Fluent Bit & PostgreSQL
+### 5. Bab 06 — Centralized Logging dengan Fluent Bit & PostgreSQL
 
 Modul ini mengimplementasikan pemisahan basis data transaksional dan basis data log, serta pengumpulan log otomatis (*log forwarding*) dari berbagai microservices secara *asynchronous* dan aman.
 
@@ -213,7 +222,7 @@ Modul ini mengimplementasikan pemisahan basis data transaksional dan basis data 
 
 ---
 
-### 5. Bab 07 — Resource Monitoring dengan Prometheus, cAdvisor, Node Exporter, dan Grafana
+### 6. Bab 07 — Resource Monitoring dengan Prometheus, cAdvisor, Node Exporter, dan Grafana
 
 Modul ini mengimplementasikan observabilitas metrik host Linux dan container Docker secara real-time, evaluasi ambang batas (*alerting*), serta dashboard visualisasi interaktif.
 
@@ -239,7 +248,7 @@ Modul ini mengimplementasikan observabilitas metrik host Linux dan container Doc
 
 ---
 
-### 6. Bab 08 — Docker Security: Hardening, Secrets, Trivy, dan Private Registry
+### 7. Bab 08 — Docker Security: Hardening, Secrets, Trivy, dan Private Registry
 
 Modul ini mengimplementasikan pertahanan berlapis (*defense-in-depth*) untuk container: multi-stage build non-root (`10001:10001`), *read-only rootfs*, `cap_drop: ALL`, `no-new-privileges`, seccomp, *resource limits*, injeksi secret `/run/secrets/app_secret`, pemindaian kerentanan & SBOM CycloneDX dengan **Trivy (`0.74.0`)** tanpa mount Docker socket, *security gate* otomatis, serta distribusi image ke **Private Registry (`registry:3.1.1`)** berproteksi **TLS + `htpasswd` bcrypt**.
 
@@ -262,7 +271,7 @@ Modul ini mengimplementasikan pertahanan berlapis (*defense-in-depth*) untuk con
 
 ---
 
-### 7. Bab 09 — Identity and Access Management (IAM), OIDC, PKCE, dan RBAC dengan Keycloak
+### 8. Bab 09 — Identity and Access Management (IAM), OIDC, PKCE, dan RBAC dengan Keycloak
 
 Modul ini mengimplementasikan layanan **Keycloak 26.7.2** dan **PostgreSQL 17.11** (tanpa port host) sebagai Identity Provider, terintegrasi dengan aplikasi **Flask + Authlib** melalui OIDC Authorization Code Flow + **PKCE `S256`**, validasi JWKS Access Token untuk penegakan RBAC (`viewer` / `admin`), pengujian negatif otomatis, serta RP-Initiated Logout SSO.
 
