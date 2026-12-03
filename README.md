@@ -74,9 +74,7 @@ SecurityOptions: apparmor, seccomp (builtin), cgroupns
 
 ## ⚠️ Catatan
 
-Repository ini dibuat untuk keperluan dokumentasi pembelajaran dan praktikum mata kuliah **DevOps / DevSecOps** di PENS.  
-Isi laporan disesuaikan dengan bukti eksekusi aktual pada lingkungan praktikum.  
-Seluruh file rahasia lokal (`.env`, private key TLS `*.key`, secret aktif, `htpasswd`, dan file dump `*.dump`) diproteksi oleh `.gitignore` dan tidak dipublikasikan ke repositori.
+Repository ini dibuat untuk keperluan dokumentasi pembelajaran dan praktikum mata kuliah **DevOps / DevSecOps** di PENS. Isi laporan disesuaikan dengan bukti eksekusi aktual pada lingkungan praktikum. Seluruh file rahasia lokal (`.env`, private key TLS `*.key`, secret aktif, `htpasswd`, dan file dump `*.dump`) diproteksi oleh `.gitignore` dan tidak dipublikasikan ke repositori.
 
 ---
 
