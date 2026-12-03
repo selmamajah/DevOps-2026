@@ -99,12 +99,20 @@ DevOps-2026/
 │   ├── scripts/            # Skrip verifikasi stack dan koneksi cross-network
 │   ├── compose.yaml        # Definisi stack monitoring terisolasi
 │   └── .env.example        # Template konfigurasi akun Grafana & PostgreSQL
+├── bab-08/                 # Modul Docker Security: Hardening, Secrets, Trivy & Private Registry
+│   ├── app/                # Aplikasi Flask + Multi-Stage Dockerfile (non-root UID 10001)
+│   ├── secrets/            # Template secret (app_secret.txt aktif diproteksi .gitignore)
+│   ├── scripts/            # Skrip TLS/bcrypt, Trivy gate, push registry & verify-hardening
+│   ├── compose.yaml        # Stack app hardened, registry TLS 3.1.1 & Trivy 0.74.0
+│   ├── .dockerignore       # Pembatasan build context agar secret tidak masuk image
+│   └── .env.example        # Template konfigurasi image & akun registry
 ├── reports/                # Laporan praktikum dan dokumen evaluasi akademik
 │   ├── bab-03/             # Laporan Praktikum Bab 3 (.md & screenshots)
 │   ├── bab-04/             # Laporan Praktikum Bab 4 (.md & screenshots)
 │   ├── bab-05/             # Laporan Praktikum Bab 5 (.md & screenshots)
 │   ├── bab-06/             # Laporan Praktikum Bab 6 (.docx, .md & screenshots)
-│   └── bab-07/             # Laporan Praktikum Bab 7 (.md & screenshots)
+│   ├── bab-07/             # Laporan Praktikum Bab 7 (.md & screenshots)
+│   └── bab-08/             # Laporan Praktikum Bab 8 (.md & screenshots)
 ├── .gitignore              # Proteksi kebocoran kredensial dan artefak runtime
 └── README.md               # Dokumentasi utama repositori
 ```
@@ -220,6 +228,29 @@ Modul ini mengimplementasikan observabilitas metrik host Linux dan container Doc
   Menghubungkan Grafana dengan database log Bab 6 menggunakan role *least privilege* (`grafana_reader`):
   ```bash
   ./scripts/connect-bab6.sh
+  ```
+
+---
+
+### 6. Bab 08 — Docker Security: Hardening, Secrets, Trivy, dan Private Registry
+
+Modul ini mengimplementasikan pertahanan berlapis (*defense-in-depth*) untuk container: multi-stage build non-root (`10001:10001`), *read-only rootfs*, `cap_drop: ALL`, `no-new-privileges`, seccomp, *resource limits*, injeksi secret `/run/secrets/app_secret`, pemindaian kerentanan & SBOM CycloneDX dengan **Trivy (`0.74.0`)** tanpa mount Docker socket, *security gate* otomatis, serta distribusi image ke **Private Registry (`registry:3.1.1`)** berproteksi **TLS + `htpasswd` bcrypt**.
+
+* **Komponen:**
+  * `app` (`pens-web:1.0`): Flask + Gunicorn non-root pada `127.0.0.1:8088` dengan 13 kontrol hardening terverifikasi.
+  * `registry` (`registry:3.1.1`): Private Registry TLS (`127.0.0.1:5000`) dengan autentikasi bcrypt (`HTTP 401` anonim).
+  * `trivy` (`aquasec/trivy:0.74.0`): Scanner vulnerability, misconfig, secret, SBOM CycloneDX, dan security gate berbasis arsip `.tar`.
+* **Laporan Praktikum:** [LAPORAN_PRAKTIKUM_BAB08.md](reports/bab-08/LAPORAN_PRAKTIKUM_BAB08.md)
+* **Cara Menjalankan:**
+  ```bash
+  cd bab-08
+  cp .env.example .env && chmod 600 .env
+  chmod 700 secrets && openssl rand -hex 32 > secrets/app_secret.txt && chmod 444 secrets/app_secret.txt
+  ./scripts/generate-registry-assets.sh
+  docker compose build --pull app && docker compose up -d app registry
+  ./scripts/verify-hardening.sh
+  ./scripts/scan-image.sh
+  ./scripts/push-registry.sh
   ```
 
 ---

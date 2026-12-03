@@ -31,3 +31,5 @@ grafana-data/
 # Database backup dumps & checksums
 *.dump
 *.sha256
+*.tar
+htpasswd
