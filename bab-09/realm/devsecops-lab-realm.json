@@ -1,0 +1,109 @@
+{
+  "realm": "devsecops-lab",
+  "displayName": "Laboratorium DevSecOps",
+  "enabled": true,
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "verifyEmail": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 900,
+  "ssoSessionMaxLifespan": 28800,
+  "roles": {
+    "realm": [
+      {
+        "name": "viewer",
+        "description": "Membaca resource yang telah diautentikasi"
+      },
+      {
+        "name": "admin",
+        "description": "Mengakses endpoint administrasi aplikasi lab"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "${FLASK_CLIENT_ID}",
+      "name": "Flask DevSecOps Lab",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${FLASK_CLIENT_SECRET}",
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "rootUrl": "http://localhost:5000",
+      "baseUrl": "http://localhost:5000/",
+      "redirectUris": [
+        "http://localhost:5000/callback"
+      ],
+      "webOrigins": [
+        "http://localhost:5000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5000/logged-out"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "roles",
+        "profile",
+        "basic",
+        "email"
+      ]
+    }
+  ],
+  "scopeMappings": [
+    {
+      "client": "${FLASK_CLIENT_ID}",
+      "roles": [
+        "viewer",
+        "admin"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "mahasiswa1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Mahasiswa",
+      "lastName": "Viewer",
+      "email": "mahasiswa1@example.invalid",
+      "realmRoles": [
+        "viewer"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${MAHASISWA_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "adminlab",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Administrator",
+      "lastName": "Laboratorium",
+      "email": "adminlab@example.invalid",
+      "realmRoles": [
+        "viewer",
+        "admin"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${ADMINLAB_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

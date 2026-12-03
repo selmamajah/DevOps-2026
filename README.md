@@ -106,13 +106,20 @@ DevOps-2026/
 │   ├── compose.yaml        # Stack app hardened, registry TLS 3.1.1 & Trivy 0.74.0
 │   ├── .dockerignore       # Pembatasan build context agar secret tidak masuk image
 │   └── .env.example        # Template konfigurasi image & akun registry
+├── bab-09/                 # Modul IAM, OIDC (PKCE S256), & RBAC dengan Keycloak
+│   ├── app/                # Relying Party Flask + Authlib + JWKS verification (non-root)
+│   ├── realm/              # Realm-as-Code devsecops-lab-realm.json (client, role, users)
+│   ├── scripts/            # Skrip generate-env, validate-lab, negative-tests & evidence
+│   ├── compose.yaml        # Stack PostgreSQL 17.11 + Keycloak 26.7.2 + Flask RP
+│   └── .env.example        # Template kredensial laboratorium (nilai acak diproteksi .gitignore)
 ├── reports/                # Laporan praktikum dan dokumen evaluasi akademik
 │   ├── bab-03/             # Laporan Praktikum Bab 3 (.md & screenshots)
 │   ├── bab-04/             # Laporan Praktikum Bab 4 (.md & screenshots)
 │   ├── bab-05/             # Laporan Praktikum Bab 5 (.md & screenshots)
 │   ├── bab-06/             # Laporan Praktikum Bab 6 (.docx, .md & screenshots)
 │   ├── bab-07/             # Laporan Praktikum Bab 7 (.md & screenshots)
-│   └── bab-08/             # Laporan Praktikum Bab 8 (.md & screenshots)
+│   ├── bab-08/             # Laporan Praktikum Bab 8 (.md & screenshots)
+│   └── bab-09/             # Laporan Praktikum Bab 9 (.md & screenshots)
 ├── .gitignore              # Proteksi kebocoran kredensial dan artefak runtime
 └── README.md               # Dokumentasi utama repositori
 ```
@@ -251,6 +258,27 @@ Modul ini mengimplementasikan pertahanan berlapis (*defense-in-depth*) untuk con
   ./scripts/verify-hardening.sh
   ./scripts/scan-image.sh
   ./scripts/push-registry.sh
+  ```
+
+---
+
+### 7. Bab 09 — Identity and Access Management (IAM), OIDC, PKCE, dan RBAC dengan Keycloak
+
+Modul ini mengimplementasikan layanan **Keycloak 26.7.2** dan **PostgreSQL 17.11** (tanpa port host) sebagai Identity Provider, terintegrasi dengan aplikasi **Flask + Authlib** melalui OIDC Authorization Code Flow + **PKCE `S256`**, validasi JWKS Access Token untuk penegakan RBAC (`viewer` / `admin`), pengujian negatif otomatis, serta RP-Initiated Logout SSO.
+
+* **Komponen:**
+  * `db` (`postgres:17.11-alpine3.24`): Penyimpanan state Keycloak terisolasi pada `iam-net` (tanpa port publik).
+  * `keycloak` (`quay.io/keycloak/keycloak:26.7.2`): Identity Provider dengan Realm-as-Code (`devsecops-lab`) pada `127.0.0.1:8081` & `:9000`.
+  * `app` (`devsecops-bab09-flask:1.0`): Relying Party Flask non-root (`UID 10001`, `read_only`, `cap_drop: ALL`) pada `127.0.0.1:5000`.
+* **Laporan Praktikum:** [LAPORAN_PRAKTIKUM_BAB09.md](reports/bab-09/LAPORAN_PRAKTIKUM_BAB09.md)
+* **Cara Menjalankan:**
+  ```bash
+  cd bab-09
+  ./scripts/generate-env.sh
+  ./scripts/validate-lab.sh
+  docker compose build --pull app && docker compose up -d
+  ./scripts/negative-tests.sh
+  ./scripts/collect-evidence.sh
   ```
 
 ---

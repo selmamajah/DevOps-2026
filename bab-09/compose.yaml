@@ -1,0 +1,103 @@
+name: devsecops-bab09
+
+services:
+  db:
+    image: postgres:17.11-alpine3.24
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB wajib diisi}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER wajib diisi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD wajib diisi}
+    volumes:
+      - keycloak-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - iam-net
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    pids_limit: 200
+    mem_limit: 512m
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.2
+    restart: unless-stopped
+    command:
+      - start-dev
+      - --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD}
+      KC_HTTP_PORT: "8081"
+      KC_HOSTNAME: http://keycloak.localhost:8081
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      FLASK_CLIENT_ID: ${FLASK_CLIENT_ID}
+      FLASK_CLIENT_SECRET: ${FLASK_CLIENT_SECRET}
+      MAHASISWA_PASSWORD: ${MAHASISWA_PASSWORD}
+      ADMINLAB_PASSWORD: ${ADMINLAB_PASSWORD}
+    volumes:
+      - ./realm/devsecops-lab-realm.json:/opt/keycloak/data/import/devsecops-lab-realm.json:ro
+    ports:
+      - "127.0.0.1:8081:8081"
+      - "127.0.0.1:9000:9000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      iam-net:
+        aliases:
+          - keycloak.localhost
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 400
+    mem_limit: 1024m
+
+  app:
+    build:
+      context: ./app
+    image: devsecops-bab09-flask:1.0
+    restart: unless-stopped
+    environment:
+      FLASK_SESSION_SECRET: ${FLASK_SESSION_SECRET}
+      OIDC_CLIENT_ID: ${FLASK_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${FLASK_CLIENT_SECRET}
+      OIDC_ISSUER: http://keycloak.localhost:8081/realms/devsecops-lab
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      - keycloak
+    networks:
+      - iam-net
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 100
+    mem_limit: 256m
+
+networks:
+  # Tidak menggunakan internal: true karena Docker tidak memublikasikan port host
+  # pada container yang hanya terhubung ke network internal (moby/moby #36174).
+  iam-net: {}
+
+volumes:
+  keycloak-db-data:
