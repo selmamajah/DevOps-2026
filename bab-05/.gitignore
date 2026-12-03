@@ -1,0 +1,4 @@
+.env
+backup/*.dump
+backup/*.sha256
+backup/*.log

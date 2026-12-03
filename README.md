@@ -73,6 +73,13 @@ DevOps-2026/
 │   ├── nginx/conf/         # Konfigurasi reverse proxy, redirect HTTPS & TLS termination
 │   ├── certs/              # Direktori sertifikat TLS lokal (private key diproteksi .gitignore)
 │   └── compose.yaml        # Definisi stack proxy + apache-web + flask-app
+├── bab-05/                 # Modul Database Service di Docker: PostgreSQL, pgAdmin, Backup & Restore
+│   ├── init/               # Skrip SQL inisialisasi skema & data awal (01-schema.sql)
+│   ├── pgadmin/            # Pre-registrasi server PostgreSQL (servers.json tanpa password)
+│   ├── scripts/            # Skrip otomatisasi logical backup (SHA-256) & restore-test
+│   ├── backup/             # Direktori output dump lokal (diproteksi .gitignore)
+│   ├── compose.yaml        # Definisi stack postgres-db + pgadmin + named volumes
+│   └── .env.example        # Template konfigurasi kredensial laboratorium
 ├── bab-06/                 # Modul Centralized Logging (Studi Kasus PMB)
 │   ├── app/                # Source code Registration API, Auth Service, & Worker
 │   ├── fluent-bit/         # Konfigurasi parser dan pipeline log Fluent Bit
@@ -95,6 +102,7 @@ DevOps-2026/
 ├── reports/                # Laporan praktikum dan dokumen evaluasi akademik
 │   ├── bab-03/             # Laporan Praktikum Bab 3 (.md & screenshots)
 │   ├── bab-04/             # Laporan Praktikum Bab 4 (.md & screenshots)
+│   ├── bab-05/             # Laporan Praktikum Bab 5 (.md & screenshots)
 │   ├── bab-06/             # Laporan Praktikum Bab 6 (.docx & .md)
 │   └── bab-07/             # Laporan Praktikum Bab 7
 ├── .gitignore              # Proteksi kebocoran kredensial dan artefak runtime
@@ -149,7 +157,28 @@ Modul ini mengimplementasikan arsitektur reverse proxy **Nginx** dengan terminas
 
 ---
 
-### 3. Bab 06 — Centralized Logging dengan Fluent Bit & PostgreSQL
+### 3. Bab 05 — Database Service di Docker: PostgreSQL, pgAdmin, Volume, Backup, dan Restore
+
+Modul ini mengimplementasikan layanan basis data **PostgreSQL 16** dan manajemen web **pgAdmin 4** dengan persistensi data menggunakan *named volume* (`pg-data`), inisialisasi skema otomatis (`init/01-schema.sql`), pembatasan port loopback (`127.0.0.1`), serta skrip otomatis *logical backup* (`pg_dump` + checksum **SHA-256**) dan uji *restore* terisolasi ke database `labdb_restore_test`.
+
+* **Komponen:**
+  * `postgres-db` (`postgres:16-alpine`): Basis data `labdb` pada `127.0.0.1:5432:5432` dengan `healthcheck` `pg_isready` dan volume `pg-data`.
+  * `pgadmin` (`dpage/pgadmin4:latest`): Antarmuka web pada `127.0.0.1:5050:80` dengan server terdaftar via `pgadmin/servers.json` (`Host: postgres-db`).
+  * `scripts/backup.sh` & `scripts/restore-test.sh`: Otomatisasi backup format custom, validasi SHA-256, dan uji pemulihan tanpa menimpa database sumber.
+* **Laporan Praktikum:** [LAPORAN_PRAKTIKUM_BAB05.md](reports/bab-05/LAPORAN_PRAKTIKUM_BAB05.md)
+* **Cara Menjalankan:**
+  ```bash
+  cd bab-05
+  cp .env.example .env && chmod 600 .env
+  chmod +x scripts/backup.sh scripts/restore-test.sh
+  docker compose up -d
+  ./scripts/backup.sh
+  ./scripts/restore-test.sh "$(find backup -maxdepth 1 -name '*.dump' | sort | tail -n 1)"
+  ```
+
+---
+
+### 4. Bab 06 — Centralized Logging dengan Fluent Bit & PostgreSQL
 
 Modul ini mengimplementasikan pemisahan basis data transaksional dan basis data log, serta pengumpulan log otomatis (*log forwarding*) dari berbagai microservices secara *asynchronous* dan aman.
 
@@ -168,7 +197,7 @@ Modul ini mengimplementasikan pemisahan basis data transaksional dan basis data 
 
 ---
 
-### 4. Bab 07 — Resource Monitoring dengan Prometheus, cAdvisor, Node Exporter, dan Grafana
+### 5. Bab 07 — Resource Monitoring dengan Prometheus, cAdvisor, Node Exporter, dan Grafana
 
 Modul ini mengimplementasikan observabilitas metrik host Linux dan container Docker secara real-time, evaluasi ambang batas (*alerting*), serta dashboard visualisasi interaktif.
 

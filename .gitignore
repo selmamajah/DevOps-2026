@@ -27,3 +27,7 @@ data/
 pgdata/
 prom-data/
 grafana-data/
+
+# Database backup dumps & checksums
+*.dump
+*.sha256
