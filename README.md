@@ -103,8 +103,8 @@ DevOps-2026/
 │   ├── bab-03/             # Laporan Praktikum Bab 3 (.md & screenshots)
 │   ├── bab-04/             # Laporan Praktikum Bab 4 (.md & screenshots)
 │   ├── bab-05/             # Laporan Praktikum Bab 5 (.md & screenshots)
-│   ├── bab-06/             # Laporan Praktikum Bab 6 (.docx & .md)
-│   └── bab-07/             # Laporan Praktikum Bab 7
+│   ├── bab-06/             # Laporan Praktikum Bab 6 (.docx, .md & screenshots)
+│   └── bab-07/             # Laporan Praktikum Bab 7 (.md & screenshots)
 ├── .gitignore              # Proteksi kebocoran kredensial dan artefak runtime
 └── README.md               # Dokumentasi utama repositori
 ```
@@ -187,6 +187,7 @@ Modul ini mengimplementasikan pemisahan basis data transaksional dan basis data 
   * `verification-worker`: Worker pemrosesan verifikasi berkas secara background.
   * `fluent-bit`: Forwarder log yang membaca log container dari Docker socket/JSON log dan meneruskannya ke PostgreSQL.
   * `app-db` & `log-db`: Dua instance PostgreSQL 16 terisolasi untuk memisahkan data transaksi dari data audit/log.
+* **Laporan Praktikum:** [LAPORAN_PRAKTIKUM_BAB06.md](reports/bab-06/LAPORAN_PRAKTIKUM_BAB06.md)
 * **Cara Menjalankan:**
   ```bash
   cd bab-06
@@ -207,6 +208,7 @@ Modul ini mengimplementasikan observabilitas metrik host Linux dan container Doc
   * `cadvisor`: Kolektor metrik konsumsi resource per kontainer (CPU, memory, throttled time).
   * `grafana`: Platform visualisasi analitik terpadu (dashboard metrik PromQL & log SQL).
   * `load-generator`: Kontainer simulasi beban komputasi CPU untuk menguji alerting threshold.
+* **Laporan Praktikum:** [LAPORAN_PRAKTIKUM_BAB07.md](reports/bab-07/LAPORAN_PRAKTIKUM_BAB07.md)
 * **Cara Menjalankan:**
   ```bash
   cd bab-07

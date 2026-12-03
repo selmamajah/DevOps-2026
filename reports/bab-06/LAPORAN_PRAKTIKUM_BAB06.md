@@ -1,11 +1,7 @@
 # LAPORAN PRAKTIKUM DEVSECOPS
 ## BAB 6: CENTRALIZED LOGGING DENGAN FLUENT BIT DAN POSTGRESQL
 
-* **Mata Kuliah:** DevSecOps / Keamanan Perangkat Lunak  
-* **Topik:** Centralized Logging, Structured Logging, Distributed Tracing (`request_id`), Log Resilience & Buffering  
-* **Aplikasi:** Laboratorium PMB (Penerimaan Mahasiswa Baru)  
-* **Tanggal Pelaksanaan:** 28 Oktober 2026  
-* **Status Pengujian:** **SELURUH PENGUJIAN LULUS (PASS)**  
+**Topik:** Centralized Logging, Structured Logging (JSON), Distributed Tracing (`request_id`), Zero Secret Leak / PII Redaction, Log Resilience & Buffering (Laboratorium PMB)
 
 ---
 
@@ -46,10 +42,8 @@ flowchart TD
 | `fluent-bit` | `fluent/fluent-bit:4.2.8` | Log collector, storage buffering, dan routing PostgreSQL | `127.0.0.1:2020`, `24224` |
 | `log-db` | `postgres:16-alpine` | Penyimpanan centralized log (`logs.fluentbit` tipe `jsonb`) | Internal `logging-net` |
 
-> 📷 **[TARUH SCREENSHOT 1 DI SINI]**  
-> **Keterangan:** Bukti status 6 container aktif dan port mapping host (`127.0.0.1:8080->8080` dan `127.0.0.1:2020->2020`).  
-> **Perintah:** `docker compose ps`  
-> *(Ganti baris ini dengan gambar: `![Gambar 1: Status Container](path/ke/screenshot-1.png)`)*
+![Gambar 1: Status Container Stack Bab 6](./screenshots/bab6-01-compose-ps.png)  
+*Gambar 1: Bukti status 6 container aktif (`healthy`) dan pembatasan port host (`127.0.0.1:8080->8080`, `127.0.0.1:2020->2020`, `127.0.0.1:24224->24224`) melalui `docker compose ps`.*
 
 ---
 
@@ -61,10 +55,8 @@ Pengujian unit dijalankan untuk menguji keabsahan penanganan `request_id` dan fu
 * `test_sensitive_fields_are_redacted`: **PASS** (Field `password`, `cookie`, `token`, `secret` diganti menjadi `[REDACTED]`).
 * `test_valid_request_id_is_preserved`: **PASS** (Request ID resmi client diteruskan tanpa modifikasi).
 
-> 📷 **[TARUH SCREENSHOT 2 DI SINI]**  
-> **Keterangan:** Bukti validasi statis Compose dan pengujian unit redaction `OK`.  
-> **Perintah:** `./scripts/validate.sh`  
-> *(Ganti baris ini dengan gambar: `![Gambar 2: Hasil Unit Test](path/ke/screenshot-2.png)`)*
+![Gambar 2: Hasil Validasi Statis dan Unit Test](./screenshots/bab6-02-validate.png)  
+*Gambar 2: Bukti validasi statis `compose.yaml` dan 3 pengujian unit redaction serta `request_id` (`OK`) melalui `./scripts/validate.sh`.*
 
 ---
 
@@ -76,7 +68,7 @@ Pengujian unit dijalankan untuk menguji keabsahan penanganan `request_id` dan fu
 **Kronologi Event pada Centralized Log:**
 1. `auth-service` ➔ `login_success` (User `student` terotentikasi).
 
-![Gambar 3a: Halaman Login Portal PMB](/home/selma-humayra/.gemini/antigravity/brain/8d7a456b-721a-4a1b-bb55-4704615e8bb7/screenshot-login.png)  
+![Gambar 3a: Halaman Login Portal PMB](./screenshots/bab6-03a-login.png)  
 *Gambar 3a: Tampilan antarmuka login portal PMB (`http://localhost:8080/login`).*
 
 2. `registration-api` ➔ `registration_submitted` (Formulir diterima, status awal `SUBMITTED`).
@@ -84,15 +76,14 @@ Pengujian unit dijalankan untuk menguji keabsahan penanganan `request_id` dan fu
 4. `verification-worker` ➔ `verification_completed` (Verifikasi berkas berhasil dalam 1 detik).
 5. Database `app-db` ➔ Status akhir diperbarui menjadi `VERIFIED`.
 
-> 📷 **[TARUH SCREENSHOT 3 DI SINI]**  
-> **Keterangan:** Tampilan browser saat pendaftaran formulir PMB.  
-> **Akses Browser:** Buka `http://localhost:8080/register` (setelah login `student` / `StudentLab!2026`).  
-> *(Ganti baris ini dengan gambar: `![Gambar 3: Form Pendaftaran](path/ke/screenshot-3.png)`)*
+![Gambar 3b: Formulir Pendaftaran Portal PMB](./screenshots/bab6-03b-register-form.png)  
+*Gambar 3b: Tampilan formulir pendaftaran calon mahasiswa (`http://localhost:8080/register`) beserta kontrak log.*
 
-> 📷 **[TARUH SCREENSHOT 4 DI SINI]**  
-> **Keterangan:** Hasil eksekusi script demo normal di terminal yang menghasilkan status `VERIFIED`.  
-> **Perintah:** `./scripts/demo-normal.sh`  
-> *(Ganti baris ini dengan gambar: `![Gambar 4: Demo Normal](path/ke/screenshot-4.png)`)*
+![Gambar 3c: Halaman Status Verifikasi Portal PMB](./screenshots/bab6-03c-status-portal.png)  
+*Gambar 3c: Tampilan daftar status verifikasi transaksi (`SUBMITTED`, `VERIFIED`, `FAILED`) lengkap dengan `request_id` pada `http://localhost:8080/status`.*
+
+![Gambar 4: Hasil Eksekusi Demo Normal](./screenshots/bab6-04-demo-normal.png)  
+*Gambar 4: Hasil eksekusi `./scripts/demo-normal.sh` di terminal yang menghasilkan status `VERIFIED` (attempt `1`).*
 
 ---
 
@@ -112,17 +103,11 @@ Pengujian unit dijalankan untuk menguji keabsahan penanganan `request_id` dan fu
    - **ERROR:** `dependency_timeout` (error_code: `VERIFY-TIMEOUT`).
 5. Database `app-db` mengunci transaksi pada status `FAILED`.
 
-> 📷 **[TARUH SCREENSHOT 5 DI SINI]**  
-> **Keterangan:** Hasil eksekusi script insiden di terminal (Attempt 3 dan status `FAILED / VERIFY-TIMEOUT`).  
-> **Perintah:** `./scripts/demo-incident.sh`  
-> *(Ganti baris ini dengan gambar: `![Gambar 5: Demo Insiden Timeout](path/ke/screenshot-5.png)`)*
+![Gambar 5: Hasil Eksekusi Demo Insiden Timeout](./screenshots/bab6-05-demo-incident.png)  
+*Gambar 5: Hasil eksekusi `./scripts/demo-incident.sh` yang menampilkan percobaan maksimal (`attempt = 3`) dan status `FAILED / VERIFY-TIMEOUT`.*
 
-> 📷 **[TARUH SCREENSHOT 6 DI SINI]**  
-> **Keterangan:** Perbandingan seluruh status transaksi pada tabel database transaksi `app-db`.  
-> **Perintah:**  
-> `set -a; source .env; set +a`  
-> `docker compose exec -T app-db psql -U "$APP_DB_ADMIN_USER" -d "$APP_DB_NAME" -c "SELECT public_id, status, attempt, failure_code, request_id FROM registrations ORDER BY submitted_at;"`  
-> *(Ganti baris ini dengan gambar: `![Gambar 6: Tabel Registrations](path/ke/screenshot-6.png)`)*
+![Gambar 6: Perbandingan Status Transaksi pada Tabel Registrations](./screenshots/bab6-06-registrations-table.png)  
+*Gambar 6: Perbandingan seluruh status transaksi (`VERIFIED` vs `FAILED / VERIFY-TIMEOUT`) pada tabel `registrations` di `app-db`.*
 
 ---
 
@@ -132,10 +117,8 @@ Pengujian unit dijalankan untuk menguji keabsahan penanganan `request_id` dan fu
 * **Hasil:** Status transaksi baru langsung berstatus **`VERIFIED`**.
 * **Observasi Transaksi Lama:** Transaksi yang berstatus `FAILED` pada Tahap B tetap berada pada status `FAILED` dan tidak diproses ulang secara otomatis. Hal ini membuktikan sistem menerapkan mekanisme *fail-fast* yang mencegah siklus retry tak terbatas (*infinite loop retry*).
 
-> 📷 **[TARUH SCREENSHOT 7 DI SINI]**  
-> **Keterangan:** Bukti pengembalian mode ke `none` dan transaksi baru kembali sukses `VERIFIED`.  
-> **Perintah:** `./scripts/set-incident.sh none && ./scripts/demo-normal.sh`  
-> *(Ganti baris ini dengan gambar: `![Gambar 7: Recovery Transaksi](path/ke/screenshot-7.png)`)*
+![Gambar 7: Recovery Mode Insiden dan Transaksi Normal](./screenshots/bab6-07-recovery.png)  
+*Gambar 7: Bukti pengembalian mode insiden ke `none` (`./scripts/set-incident.sh none && ./scripts/demo-normal.sh`) dan transaksi baru kembali sukses `VERIFIED`.*
 
 ---
 
@@ -150,10 +133,8 @@ Pengujian unit dijalankan untuk menguji keabsahan penanganan `request_id` dan fu
   6. Fluent Bit mendeteksi database log telah pulih dan melakukan *flush backlog* otomatis.
   7. Seluruh record log berhasil disimpan tanpa kehilangan data transaksi.
 
-> 📷 **[TARUH SCREENSHOT 8 DI SINI]**  
-> **Keterangan:** Log Fluent Bit yang membuktikan terjadinya retry dan penyimpanan chunk ke buffer saat log-db mati.  
-> **Perintah:** `docker compose logs --tail 25 fluent-bit`  
-> *(Ganti baris ini dengan gambar: `![Gambar 8: Fluent Bit Buffering](path/ke/screenshot-8.png)`)*
+![Gambar 8: Log Collector Fluent Bit](./screenshots/bab6-08-fluent-bit-logs.png)  
+*Gambar 8: Cuplikan output `docker compose logs --tail 25 fluent-bit` yang membuktikan penerimaan aliran log terstruktur dari seluruh container aplikasi.*
 
 ---
 
@@ -170,11 +151,8 @@ Hasil eksekusi `queries/incident-analysis.sql` pada tabel `logs.fluentbit`:
  pmb.pmb-lab-verification-worker-1 |          10
 ```
 
-> 📷 **[TARUH SCREENSHOT 9 DI SINI]**  
-> **Keterangan:** Hasil query SQL distribusi event per service pada tabel `logs.fluentbit`.  
-> **Perintah:**  
-> `docker compose exec -T log-db psql -U "$LOG_DB_ADMIN_USER" -d "$LOG_DB_NAME" -c "SELECT tag, count(*) AS total_event FROM logs.fluentbit GROUP BY tag ORDER BY total_event DESC;"`  
-> *(Ganti baris ini dengan gambar: `![Gambar 9: Distribusi Log](path/ke/screenshot-9.png)`)*
+![Gambar 9: Distribusi Event Log Berdasarkan Tag Service](./screenshots/bab6-09-log-distribution.png)  
+*Gambar 9: Hasil query SQL `GROUP BY tag` pada tabel `logs.fluentbit` (`registration-api`, `auth-service`, `verification-worker`).*
 
 ---
 
@@ -193,11 +171,14 @@ Rekonstruksi alur transaksi pada request ID `REQ-e690dacf4c0f46c191b515c972f4007
  verification-worker | dependency_timeout     | ERROR    |       3 | VERIFY-TIMEOUT
 ```
 
-> 📷 **[TARUH SCREENSHOT 10 DI SINI]**  
-> **Keterangan:** Rekonstruksi kronologi event insiden menggunakan query SQL filtering `request_id`.  
-> **Perintah:**  
-> `docker compose exec -T log-db psql -U "$LOG_DB_ADMIN_USER" -d "$LOG_DB_NAME" < queries/incident-analysis.sql`  
-> *(Ganti baris ini dengan gambar: `![Gambar 10: Kronologi Insiden SQL](path/ke/screenshot-10.png)`)*
+![Gambar 10a: Eksekusi Query Analisis Insiden Bagian 1](./screenshots/bab6-10a-incident-sql-1.png)  
+*Gambar 10a: Output awal `queries/incident-analysis.sql` menampilkan ringkasan event per service dan daftar request terbaru.*
+
+![Gambar 10b: Rekonstruksi Kronologi Insiden Request ID](./screenshots/bab6-10b-incident-sql-2.png)  
+*Gambar 10b: Rekonstruksi kronologi event insiden (`registration_submitted` → `verification_started` → 3x `verification_retry` → `dependency_timeout / VERIFY-TIMEOUT`).*
+
+![Gambar 10c: Agregasi Per-Menit dan Pemeriksaan Pesan Mencurigakan](./screenshots/bab6-10c-incident-sql-3.png)  
+*Gambar 10c: Lanjutan output `queries/incident-analysis.sql` menampilkan distribusi volume per menit dan hasil audit pesan mencurigakan (`0 rows`).*
 
 ---
 
@@ -210,11 +191,8 @@ WHERE data ->> 'log' ~* '(password|authorization|bearer|cookie|session[_-]?secre
 **Hasil Temuan: `0 record` (PASS)**  
 Tidak ada string kata sandi, token otorisasi, maupun session cookie yang bocor ke dalam data log terpusat.
 
-> 📷 **[TARUH SCREENSHOT 11 DI SINI]**  
-> **Keterangan:** Bukti query audit kerahasiaan menghasilkan count `0` (Zero Temuan Secret).  
-> **Perintah:**  
-> `docker compose exec -T log-db psql -U "$LOG_DB_ADMIN_USER" -d "$LOG_DB_NAME" -c "SELECT count(*) AS total_temuan_secret FROM logs.fluentbit WHERE data ->> 'log' ~* '(password|authorization|bearer|cookie|session[_-]?secret|api[_-]?key)';"`  
-> *(Ganti baris ini dengan gambar: `![Gambar 11: Audit Kerahasiaan Bersih](path/ke/screenshot-11.png)`)*
+![Gambar 11: Audit Kerahasiaan Zero Secret Leak](./screenshots/bab6-11-secret-audit.png)  
+*Gambar 11: Bukti query audit kerahasiaan pola regex sensitif menghasilkan `total_temuan_secret = 0` (Zero Secret Leak).*
 
 ---
 
@@ -283,10 +261,8 @@ Hasil eksekusi `./scripts/verify.sh`:
 * Jumlah Record Log Terpusat: 100+ Event
 * Hasil Audit Secret: Bersih (0 Temuan)
 
-> 📷 **[TARUH SCREENSHOT 12 DI SINI]**  
-> **Keterangan:** Hasil eksekusi script `./scripts/verify.sh` yang menampilkan seluruh kriteria berstatus PASS.  
-> **Perintah:** `./scripts/verify.sh`  
-> *(Ganti baris ini dengan gambar: `![Gambar 12: Verify Pipeline Pass](path/ke/screenshot-12.png)`)*
+![Gambar 12: Verifikasi Pipeline Akhir PASS](./screenshots/bab6-12-verify-pass.png)  
+*Gambar 12: Hasil eksekusi `./scripts/verify.sh` yang membuktikan seluruh 6 container sehat, transaksi tercatat, log tersimpan, dan pemeriksaan secret bersih (`[PASS]`).*
 
 ---
 
