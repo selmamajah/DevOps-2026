@@ -76,4 +76,4 @@ docker compose -f deploy/compose.ci.yml --profile gitea up -d gitea
 
 ## Dokumentasi
 
-Lihat laporan lengkap praktikum pada [`reports/bab-10/LAPORAN_PRAKTIKUM_BAB10.md`](../reports/bab-10/LAPORAN_PRAKTIKUM_BAB10.md).
+Lihat laporan lengkap studi kasus pada [`reports/axon-sales-devops/LAPORAN_AXON_SALES_DEVOPS.md`](../reports/axon-sales-devops/LAPORAN_AXON_SALES_DEVOPS.md).

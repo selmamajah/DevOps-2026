@@ -1,6 +1,6 @@
-# LAPORAN PRAKTIKUM DEVSECOPS
+# LAPORAN STUDI KASUS DEVSECOPS
 
-## BAB 10: STUDI KASUS INTEGRASI END-TO-END — AXON SALES DEVOPS PLATFORM
+## AXON SALES DEVOPS PLATFORM
 
 **Topik:** Implementasi Siklus Hidup DevSecOps Terintegrasi (*Containerization*, *Network Segmentation*, *Observability* Prometheus–Grafana–Loki–Fluent Bit, *Backup/Restore Verification*, serta *Security Gate* Gitleaks & Semgrep)
 
@@ -8,7 +8,7 @@
 
 ## 1. Pendahuluan dan Latar Belakang
 
-Praktikum Bab 10 merupakan integrasi menyeluruh (*end-to-end*) dari seluruh fondasi DevSecOps yang telah dipelajari pada Bab 1 hingga Bab 9 ke dalam satu studi kasus nyata: **Axon Sales DevOps Platform** (dataset *classicmodels* tahun 2003–2005).
+Studi kasus ini merupakan integrasi menyeluruh (*end-to-end*) dari seluruh fondasi DevSecOps (mulai dari kontainerisasi, isolasi jaringan, basis data, logging, monitoring, hingga keamanan) ke dalam satu platform nyata: **Axon Sales DevOps Platform** (dataset *classicmodels* tahun 2003–2005).
 
 Pada studi kasus *Business Intelligence* (BI) konvensional, dashboard penjualan Axon Sales umumnya dibuat menggunakan berkas desktop seperti Power BI (`.pbix`). Namun, aplikasi desktop tidak dapat di-host sebagai layanan (*service*) pada server Linux, tidak mendukung orkestrasi kontainer, serta tidak dapat diinstrumentasi secara otomatis untuk pemantauan metrik, pengumpulan log terpusat, maupun pemindaian keamanan dalam pipeline CI/CD.
 
@@ -89,7 +89,7 @@ Proses inisialisasi dimulai dengan menjalankan `make init` (`./scripts/bootstrap
 
 Untuk memastikan seluruh kontainer beroperasi sehat tanpa kebocoran port publik, dijalankan `./scripts/compose.sh --all ps` dan skrip verifikasi otomatis `./scripts/verify-stack.sh`.
 
-![Status 10 Kontainer dan Hasil Verifikasi Stack](./screenshots/bab10-01-compose-verify.png)
+![Status 10 Kontainer dan Hasil Verifikasi Stack](./screenshots/axon-01-compose-verify.png)
 
 **Analisis Hasil:**
 - Seluruh **10 kontainer** berada dalam status `Up`, dengan 4 layanan ber-healthcheck (`axon-app`, `axon-cadvisor`, `axon-db`, `axon-proxy`) berstatus **`(healthy)`**.
@@ -108,7 +108,7 @@ Aplikasi dashboard diakses melalui reverse proxy pada `http://127.0.0.1:8080`. A
 
 #### A. Halaman Home — Ringkasan Penjualan
 
-![Halaman Home Dashboard Axon Sales](./screenshots/bab10-02-dashboard-axon.png)
+![Halaman Home Dashboard Axon Sales](./screenshots/axon-02-dashboard-axon.png)
 
 **Analisis Data Aktual:**
 - KPI utama untuk periode 2003–2005 tervalidasi akurat: **Total Sales `$9,604,190.61`**, **Orders `326`**, **Customers `122`**, dan **Units Sold `105,516`**.
@@ -117,9 +117,9 @@ Aplikasi dashboard diakses melalui reverse proxy pada `http://127.0.0.1:8080`. A
 
 #### B. Halaman Products — Analisis Lini Produk, Vendor, dan Top 20 Produk
 
-![Halaman Products Bagian Atas — Lini Produk dan Vendor](./screenshots/bab10-02-dashboard-axon-2.png)
+![Halaman Products Bagian Atas — Lini Produk dan Vendor](./screenshots/axon-02-dashboard-axon-2.png)
 
-![Halaman Products Bagian Bawah — Top 20 Produk](./screenshots/bab10-02-dashboard-axon-3.png)
+![Halaman Products Bagian Bawah — Top 20 Produk](./screenshots/axon-02-dashboard-axon-3.png)
 
 **Analisis Data Aktual:**
 - Terdapat **7 lini produk** aktif dengan kontributor terbesar **Classic Cars (`$3,853,922.49`)**, diikuti *Vintage Cars* (`$1,797,559.63`) dan *Motorcycles* (`$1,121,426.12`).
@@ -129,7 +129,7 @@ Aplikasi dashboard diakses melalui reverse proxy pada `http://127.0.0.1:8080`. A
 
 #### C. Halaman Sales — Perbandingan Periode (YoY & MoM)
 
-![Halaman Sales — Perbandingan Periode YoY dan MoM](./screenshots/bab10-02-dashboard-axon-4.png)
+![Halaman Sales — Perbandingan Periode YoY dan MoM](./screenshots/axon-02-dashboard-axon-4.png)
 
 **Analisis Data Aktual:**
 - Fitur perbandingan **Year over Year (YoY)** menampilkan pertumbuhan signifikan pada tahun 2004 sebesar **`+$1,198,557.12`** dibanding 2003 (`$3,317,348.39` → `$4,515,905.51`).
@@ -143,7 +143,7 @@ Aplikasi dashboard diakses melalui reverse proxy pada `http://127.0.0.1:8080`. A
 
 Pemeriksaan dilakukan melalui antarmuka Prometheus pada `http://127.0.0.1:9090/targets`.
 
-![Prometheus Targets — Seluruh 5 Endpoint Berstatus UP](./screenshots/bab10-03-prometheus-targets.png)
+![Prometheus Targets — Seluruh 5 Endpoint Berstatus UP](./screenshots/axon-03-prometheus-targets.png)
 
 **Analisis Hasil:**
 Seluruh 5 *scrape pool* berstatus **`UP` (`1/1 up`)** tanpa galat:
@@ -157,7 +157,7 @@ Seluruh 5 *scrape pool* berstatus **`UP` (`1/1 up`)** tanpa galat:
 
 Grafana (`http://127.0.0.1:3000`) telah dikonfigurasi melalui *provisioning otomatis* untuk memuat datasource `Prometheus` dan `Loki` beserta dashboard `Axon — Application` dan `Axon — Infrastructure`.
 
-![Grafana Dashboard Axon — Application](./screenshots/bab10-04-grafana-dashboard.png)
+![Grafana Dashboard Axon — Application](./screenshots/axon-04-grafana-dashboard.png)
 
 **Analisis Hasil:**
 - Panel **`Database up`** berstatus **`UP`** (hijau), menandakan konektivitas aplikasi ke MySQL sehat.
@@ -169,7 +169,7 @@ Grafana (`http://127.0.0.1:3000`) telah dikonfigurasi melalui *provisioning otom
 
 Seluruh log JSON kontainer Docker dikumpulkan oleh `axon-fluent-bit`, diberi label `job="fluent-bit"`, dan dikirim ke `axon-loki`. Verifikasi dilakukan pada menu **Grafana Explore** menggunakan datasource **Loki** dengan kueri LogQL `{job="fluent-bit"}`.
 
-![Grafana Explore — Loki Log Stream Fluent Bit](./screenshots/bab10-04-grafana-dashboard-2.png)
+![Grafana Explore — Loki Log Stream Fluent Bit](./screenshots/axon-04-grafana-dashboard-2.png)
 
 **Analisis Hasil:**
 - Kueri `{job="fluent-bit"}` berhasil menampilkan histogram volume log (*Logs volume*) dengan total **1.68 K entri `info`**, **351 entri `unknown`**, dan **5 entri `error`** (total data diproses `617 kB`).
@@ -181,7 +181,7 @@ Seluruh log JSON kontainer Docker dikumpulkan oleh `axon-fluent-bit`, diberi lab
 
 Keandalan data diuji dengan menjalankan `./scripts/backup.sh` (mengekspor database `classicmodels` menggunakan `mysqldump` dan menghasilkan checksum SHA-256) dilanjutkan `./scripts/restore-test.sh` (memvalidasi integritas checksum dan memulihkan dump ke database sementara `restore_test`).
 
-![Hasil Backup MySQL, SHA-256 Checksum, dan Restore Test PASS](./screenshots/bab10-05-backup-restore.png)
+![Hasil Backup MySQL, SHA-256 Checksum, dan Restore Test PASS](./screenshots/axon-05-backup-restore.png)
 
 **Analisis Hasil:**
 - Berkas backup berhasil dibuat: `backups/classicmodels-20261214-134442.sql`.
@@ -196,9 +196,9 @@ Keandalan data diuji dengan menjalankan `./scripts/backup.sh` (mengekspor databa
 
 Pemindaian keamanan otomatis dijalankan melalui perintah `make scan` (`./scripts/ci.sh --scan-only`) menggunakan kontainer pemindai terisolasi untuk memastikan tidak ada kredensial tertanam (*hardcoded secrets*) maupun pola kerentanan kode sumber.
 
-![Security Gate Bagian 1 — Gitleaks PASS](./screenshots/bab10-06-security-scan.png)
+![Security Gate Bagian 1 — Gitleaks PASS](./screenshots/axon-06-security-scan.png)
 
-![Security Gate Bagian 2 — Semgrep SAST PASS](./screenshots/bab10-06-security-scan-2.png)
+![Security Gate Bagian 2 — Semgrep SAST PASS](./screenshots/axon-06-security-scan-2.png)
 
 **Analisis Hasil:**
 1. **Gitleaks (`zricethezav/gitleaks:v8.21.2`):** Memindai seluruh 7 commit riwayat Git dalam waktu **`63.4ms`** dengan hasil **`no leaks found`** → **`gitleaks: PASS`**.
@@ -211,9 +211,9 @@ Pemindaian keamanan otomatis dijalankan melalui perintah `make scan` (`./scripts
 
 Sebagai tahap akhir dokumentasi audit (*traceability*), dijalankan `make evidence` (`./scripts/collect-evidence.sh`) untuk menyusun manifest status sistem (`evidence/manifest.md`), kemudian seluruh layanan dihentikan secara tertib dengan `make down` (`./scripts/compose.sh --all down`).
 
-![Pengumpulan Evidence dan Manifest Artefak](./screenshots/bab10-07-evidence.png)
+![Pengumpulan Evidence dan Manifest Artefak](./screenshots/axon-07-evidence.png)
 
-![Pembersihan Stack dengan make down](./screenshots/bab10-08-cleanup.png)
+![Pembersihan Stack dengan make down](./screenshots/axon-08-cleanup.png)
 
 **Analisis Hasil:**
 - **`evidence/manifest.md`** merekam metadata audit secara lengkap: Commit `4311c17`, Image `axon-sales:local` (`sha256:e08d11ad8d5ec022aa942a20e58bd1bde0394f0c53a7e89c25d5212de275063c`), `Health dashboard: 200`, `Target down: 0`, `Log streams: 1`, dan `Non-loopback port: 0`.
@@ -235,7 +235,7 @@ Sebagai tahap akhir dokumentasi audit (*traceability*), dijalankan `make evidenc
 
 ## 5. Kesimpulan
 
-Seluruh tahapan implementasi dan verifikasi pada **Bab 10 — Axon Sales DevOps Platform** telah berhasil dilaksanakan dan lulus seluruh kriteria pengujian:
+Seluruh tahapan implementasi dan verifikasi pada **Studi Kasus Axon Sales DevOps Platform** telah berhasil dilaksanakan dan lulus seluruh kriteria pengujian:
 1. Transformasi studi kasus BI menjadi layanan web **Streamlit + MySQL 8.0 + Nginx Unprivileged** berjalan stabil bersama stack observability dan logging (**10 kontainer aktif**, seluruh healthcheck **`healthy`**, dan verifikasi `./scripts/verify-stack.sh` berstatus **`OK`**).
 2. Seluruh data bisnis pada 3 halaman dashboard (*Home*, *Products*, *Sales*) tervalidasi akurat (`$9,604,190.61`, `326` orders, `122` customers, `105,516` units) menggunakan akun basis data *read-only*.
 3. Pilar **observability** berjalan menyeluruh: **5/5 target Prometheus `UP`**, dashboard **Grafana `Axon — Application`** menampilkan metrik aplikasi *real-time* (p95 query `10–21 ms`, 0 error), dan log terpusat **Fluent Bit → Loki** dapat ditelusuri melalui LogQL `{job="fluent-bit"}`.

@@ -35,7 +35,7 @@
 | 7 | Monitoring Resource dengan Prometheus, cAdvisor, Node Exporter, dan Grafana | [📄 Buka Laporan](reports/bab-07/LAPORAN_PRAKTIKUM_BAB07.md) | [📁 bab-07](bab-07/) |
 | 8 | Docker Security: Hardening, Secrets, Trivy, dan Private Registry | [📄 Buka Laporan](reports/bab-08/LAPORAN_PRAKTIKUM_BAB08.md) | [📁 bab-08](bab-08/) |
 | 9 | Identity and Access Management (IAM), OIDC, PKCE, dan RBAC dengan Keycloak | [📄 Buka Laporan](reports/bab-09/LAPORAN_PRAKTIKUM_BAB09.md) | [📁 bab-09](bab-09/) |
-| 10 | Studi Kasus Integrasi End-to-End: Axon Sales DevOps Platform | [📄 Buka Laporan](reports/bab-10/LAPORAN_PRAKTIKUM_BAB10.md) | [📁 bab-10](bab-10/) |
+| Studi Kasus | Axon Sales DevOps Platform (Integrasi End-to-End DevSecOps) | [📄 Buka Laporan](reports/axon-sales-devops/LAPORAN_AXON_SALES_DEVOPS.md) | [📁 axon-sales-devops](axon-sales-devops/) |
 
 ---
 
