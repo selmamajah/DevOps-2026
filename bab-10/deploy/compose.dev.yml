@@ -1,0 +1,8 @@
+name: axon
+
+# Override khusus pengembangan: publish DB ke loopback agar unit test bisa jalan
+# dari host. Jangan dipakai saat demo.
+services:
+  db:
+    ports:
+      - "127.0.0.1:3307:3306"

@@ -35,6 +35,7 @@
 | 7 | Monitoring Resource dengan Prometheus, cAdvisor, Node Exporter, dan Grafana | [📄 Buka Laporan](reports/bab-07/LAPORAN_PRAKTIKUM_BAB07.md) | [📁 bab-07](bab-07/) |
 | 8 | Docker Security: Hardening, Secrets, Trivy, dan Private Registry | [📄 Buka Laporan](reports/bab-08/LAPORAN_PRAKTIKUM_BAB08.md) | [📁 bab-08](bab-08/) |
 | 9 | Identity and Access Management (IAM), OIDC, PKCE, dan RBAC dengan Keycloak | [📄 Buka Laporan](reports/bab-09/LAPORAN_PRAKTIKUM_BAB09.md) | [📁 bab-09](bab-09/) |
+| 10 | Studi Kasus Integrasi End-to-End: Axon Sales DevOps Platform | [📄 Buka Laporan](reports/bab-10/LAPORAN_PRAKTIKUM_BAB10.md) | [📁 bab-10](bab-10/) |
 
 ---
 
@@ -45,12 +46,12 @@
 | **Docker & Docker Compose v2** | Platform containerisasi dan orkestrasi stack multi-container |
 | **Ubuntu 26.04.1 LTS** | Sistem operasi host Linux untuk seluruh environment praktikum |
 | **NGINX & Apache HTTP Server** | Web server dan reverse proxy dengan terminasi TLSv1.3 & security headers |
-| **Python / Flask / Gunicorn** | Aplikasi web, API, dan OIDC Relying Party non-root (`UID 10001`) |
-| **PostgreSQL & pgAdmin 4** | Basis data relasional, administrasi web, logical backup SHA-256, & uji restore |
-| **Fluent Bit** | Log collector dan forwarder ringan untuk centralized structured logging |
+| **Python / Flask / Gunicorn / Streamlit** | Aplikasi web, API, OIDC Relying Party non-root (`UID 10001`), dan dashboard BI |
+| **PostgreSQL, MySQL & pgAdmin 4** | Basis data relasional, administrasi web, logical backup SHA-256, & uji restore |
+| **Fluent Bit & Grafana Loki** | Log collector, forwarder, dan penyimpanan *centralized structured logging* |
 | **Prometheus, Node Exporter & cAdvisor** | Pengumpulan metrik deret waktu (*time-series*), recording/alerting rules, & `promtool` |
 | **Grafana** | Platform visualisasi dashboard metrik dan eksplorasi log lintas-jaringan (*read-only*) |
-| **Trivy** | Pemindai kerentanan CVE, miskonfigurasi, *secrets*, SBOM CycloneDX, & security gate |
+| **Trivy, Gitleaks & Semgrep** | Pemindai kerentanan CVE, miskonfigurasi, *secrets*, SAST, SBOM CycloneDX, & security gate |
 | **Docker Private Registry (v3)** | Registry image privat lokal berproteksi TLS dan autentikasi `htpasswd` bcrypt |
 | **Keycloak (v26)** | Identity and Access Management (IAM) dengan OIDC Authorization Code Flow + PKCE `S256` & RBAC |
 | **Git & GitHub** | Sistem kontrol versi, dokumentasi, dan kolaborasi repositori |

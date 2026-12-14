@@ -1,0 +1,49 @@
+name: axon
+
+services:
+  registry:
+    image: registry:2
+    container_name: axon-registry
+    environment:
+      REGISTRY_STORAGE_DELETE_ENABLED: "true"
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - registry-data:/var/lib/registry
+    networks:
+      - app-net
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    restart: unless-stopped
+
+  gitea:
+    profiles: ["gitea"]
+    image: gitea/gitea:1.22.6
+    container_name: axon-gitea
+    environment:
+      USER_UID: "1000"
+      USER_GID: "1000"
+      GITEA__server__ROOT_URL: http://127.0.0.1:3001/
+      GITEA__server__HTTP_PORT: "3000"
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__service__DISABLE_REGISTRATION: "true"
+    ports:
+      - "127.0.0.1:3001:3000"
+      - "127.0.0.1:2222:22"
+    volumes:
+      - gitea-data:/data
+    networks:
+      - ci-net
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    restart: unless-stopped
+
+networks:
+  app-net:
+  ci-net:
+
+volumes:
+  registry-data:
+  gitea-data:

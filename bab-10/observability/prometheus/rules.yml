@@ -1,0 +1,44 @@
+groups:
+  - name: axon
+    rules:
+      - alert: AppDown
+        expr: up{job="axon-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Dashboard Axon tidak dapat di-scrape"
+          description: "Target app:9102 mati lebih dari 1 menit."
+
+      - alert: DbDown
+        expr: axon_db_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Database classicmodels tidak dapat diakses aplikasi"
+
+      - alert: HighQueryErrorRate
+        expr: rate(axon_query_errors_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Ada query dashboard yang gagal"
+          description: "Rate error query > 0 selama 2 menit."
+
+      - alert: SlowQueryP95
+        expr: histogram_quantile(0.95, sum(rate(axon_query_duration_seconds_bucket[5m])) by (le)) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 query dashboard di atas 1 detik"
+
+      - alert: DiskAlmostFull
+        expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) < 0.10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk host tersisa kurang dari 10%"

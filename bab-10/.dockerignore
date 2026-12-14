@@ -1,0 +1,13 @@
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+evidence
+db
+docs
+observability
+security
+ci
+scripts
+deploy

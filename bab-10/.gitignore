@@ -1,0 +1,17 @@
+# secrets
+.env
+secrets/
+*.pem
+*.key
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# runtime
+evidence/ci/
+evidence/logs/
+*.log
+data/

@@ -1,0 +1,12 @@
+rules:
+  - id: axon-hardcoded-password
+    languages: [python]
+    message: "Jangan menulis password/secret langsung di kode."
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: $KEY = "..."
+          - pattern: $KEY = '...'
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: (?i).*(password|passwd|secret|token|api_key).*
